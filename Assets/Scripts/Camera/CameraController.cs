@@ -6,37 +6,35 @@ public class CameraController : MonoBehaviour
     [SerializeField] private float smoothSpeed = 5f;
     [SerializeField] private float offsetY = 2f;
 
-    private float maiorAlturaAlcancada;
+    private float targetY;
 
     private PlayerController playerController;
+    private PlayerOrbit playerOrbit;
 
-    private void Start()
+    private void Awake()
     {
-        maiorAlturaAlcancada = transform.position.y;
+        targetY = transform.position.y;
 
         if (player != null)
         {
             playerController = player.GetComponent<PlayerController>();
+            playerOrbit = player.GetComponent<PlayerOrbit>();
         }
     }
 
     private void LateUpdate()
     {
-        if (player == null) return;
+        if (playerController == null || playerOrbit == null) return;
 
-        // Só move a câmera quando o player estiver em órbita
-        if (playerController != null &&
-            playerController.EstadoAtual != PlayerController.PlayerState.Orbiting)
+        // O destino depende só do último pouso, nunca do voo.
+        // Assim a subida termina mesmo que o player já tenha sido lançado.
+        Planet planeta = playerController.UltimoPlaneta;
+
+        if (planeta != null)
         {
-            return;
+            float topoDaOrbita = planeta.transform.position.y + planeta.RaioReal + playerOrbit.FolgaOrbita;
+            targetY = Mathf.Max(targetY, topoDaOrbita + offsetY);
         }
-
-        if (player.position.y > maiorAlturaAlcancada)
-        {
-            maiorAlturaAlcancada = player.position.y;
-        }
-
-        float targetY = maiorAlturaAlcancada + offsetY;
 
         Vector3 novaPosicao = new Vector3(
             transform.position.x,

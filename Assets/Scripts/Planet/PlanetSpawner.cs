@@ -10,6 +10,8 @@ public class PlanetSpawner : MonoBehaviour
 
     [Header("Sprites dos Planetas")]
     [SerializeField] private List<Sprite> planetSprites = new List<Sprite>();
+    // Raio visível de cada sprite (escala 1), na mesma ordem da lista acima
+    [SerializeField] private List<float> raiosSprites = new List<float>();
 
     [Header("Spawn Config")]
     [SerializeField] private float distanciaVerticalMin = 4.0f;
@@ -18,10 +20,11 @@ public class PlanetSpawner : MonoBehaviour
     [SerializeField] private int planetasIniciais = 6;
 
     [Header("Segurança de Tela")]
-    [SerializeField] private float raioOrbitaPlayer = 1.3f;
+    [SerializeField] private float meiaLarguraPlayer = 0.6f;
     [SerializeField] private float margemSeguranca = 0.2f;
 
     private float alturaUltimoPlaneta;
+    private int ultimaOrdem;
 
     private Camera cam;
     private float limiteEsquerda;
@@ -84,10 +87,15 @@ public class PlanetSpawner : MonoBehaviour
         // 🔥 PREVÊ A ESCALA ANTES DO SPAWN
         float escalaPrevista = Random.Range(0.7f, 1.5f);    //tamanho planeta
 
-        // 🔥 Calcula raio do planeta baseado na escala
-        float raioPlaneta = 0.5f * escalaPrevista;
+        int indiceSprite = EscolherSpriteSemRepeticao();
+        float raioSprite = indiceSprite < raiosSprites.Count ? raiosSprites[indiceSprite] : 0.5f;
 
-        float margemTotal = raioPlaneta + raioOrbitaPlayer; //+ margemSeguranca;
+        // 🔥 Calcula raio do planeta baseado no sprite e na escala
+        float raioPlaneta = raioSprite * escalaPrevista;
+
+        // A órbita inteira precisa caber na tela
+        float folgaOrbita = player.GetComponent<PlayerOrbit>().FolgaOrbita;
+        float margemTotal = raioPlaneta + folgaOrbita + meiaLarguraPlayer; //+ margemSeguranca;
 
         float minX = limiteEsquerda + margemTotal;
         float maxX = limiteDireita - margemTotal;
@@ -95,8 +103,6 @@ public class PlanetSpawner : MonoBehaviour
         float posX = Random.Range(minX, maxX);
 
         Vector3 posicaoSpawn = new Vector3(posX, alturaUltimoPlaneta, 0f);
-
-        int indiceSprite = EscolherSpriteSemRepeticao();
 
         GameObject novoPlaneta = Instantiate(
             planetPrefab,
@@ -107,9 +113,12 @@ public class PlanetSpawner : MonoBehaviour
 
         Planet planetScript = novoPlaneta.GetComponent<Planet>();
 
+        if (planetScript != null)
+            planetScript.Ordem = ++ultimaOrdem;
+
         if (planetScript != null && planetSprites.Count > 0)
         {
-            planetScript.ConfigurarPlaneta(planetSprites[indiceSprite], escalaPrevista);
+            planetScript.ConfigurarPlaneta(planetSprites[indiceSprite], raioSprite, escalaPrevista);
         }
 
         return planetScript;

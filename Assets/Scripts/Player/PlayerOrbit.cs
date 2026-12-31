@@ -2,7 +2,13 @@ using UnityEngine;
 
 public class PlayerOrbit : MonoBehaviour
 {
-    [SerializeField] private float raioOrbita = 1.3f;
+    // Distância entre a superfície do planeta e o centro do player.
+    // Precisa ser maior que o raio do colisor do player (0.5).
+    [SerializeField] private float folgaOrbita = 0.65f;
+
+    public float FolgaOrbita => folgaOrbita;
+
+    private float raioOrbita;
 
     private Transform planetaAtual;
     private float angulo;
@@ -13,6 +19,7 @@ public class PlayerOrbit : MonoBehaviour
     public void IniciarOrbita(Transform planeta)
     {
         planetaAtual = planeta;
+        raioOrbita = planeta.GetComponent<Planet>().RaioReal + folgaOrbita;
 
         Vector2 direcao = (transform.position - planeta.position).normalized;
         angulo = Mathf.Atan2(direcao.y, direcao.x) * Mathf.Rad2Deg;

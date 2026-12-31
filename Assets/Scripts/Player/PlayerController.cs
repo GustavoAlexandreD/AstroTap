@@ -19,6 +19,11 @@ public class PlayerController : MonoBehaviour
 
     public PlayerState EstadoAtual { get; private set; } = PlayerState.Flying;
 
+    // Último planeta em que o player pousou (continua valendo durante o voo)
+    public Planet UltimoPlaneta { get; private set; }
+
+    private int maiorOrdemAlcancada;
+
     private Rigidbody2D rb;
     private PlayerOrbit orbit;
 
@@ -83,6 +88,13 @@ public class PlayerController : MonoBehaviour
         rb.gravityScale = 0f;
 
         orbit.IniciarOrbita(planeta);
+
+        // O planeta inicial é o ponto de partida da pontuação, sem dar ponto
+        if (planeta.TryGetComponent(out Planet planetaInicial))
+        {
+            UltimoPlaneta = planetaInicial;
+            maiorOrdemAlcancada = planetaInicial.Ordem;
+        }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
@@ -90,14 +102,26 @@ public class PlayerController : MonoBehaviour
         Planet planeta = collision.collider.GetComponent<Planet>();
 
         if (planeta != null)
+            Pousar(planeta);
+    }
+
+    private void Pousar(Planet planeta)
+    {
+        EstadoAtual = PlayerState.Orbiting;
+        UltimoPlaneta = planeta;
+
+        rb.linearVelocity = Vector2.zero;
+
+        orbit.IniciarOrbita(planeta.transform);
+
+        // 1 ponto por planeta avançado: pular um planeta vale 2.
+        // Voltar ou repetir um planeta não pontua.
+        int avanco = planeta.Ordem - maiorOrdemAlcancada;
+
+        if (avanco > 0)
         {
-            EstadoAtual = PlayerState.Orbiting;
-
-            rb.linearVelocity = Vector2.zero;
-
-            orbit.IniciarOrbita(planeta.transform);
-
-            ScoreManager.Instance.AdicionarPontos();
+            maiorOrdemAlcancada = planeta.Ordem;
+            ScoreManager.Instance.AdicionarPontos(avanco);
         }
     }
 

@@ -17,8 +17,8 @@ public class ScoreManager : MonoBehaviour
             Destroy(gameObject);
     }
 
-    public void AdicionarPontos(){
-        scoreAtual++;
+    public void AdicionarPontos(int pontos){
+        scoreAtual += pontos;
         AtualizarUI();
     }
 

@@ -184,4 +184,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40305be4d7d4dd04787afd38a1de1163, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerOrbit
-  raioOrbita: 1.5
+  folgaOrbita: 0.65
