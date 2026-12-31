@@ -10,13 +10,7 @@ public class MenuPrincipalManager : MonoBehaviour
     [SerializeField] private GameObject telaOpcoes;
 
     [Header("Nome da Cena do Jogo")]
-    [SerializeField] private Object cenaJogo;
-    private string nomeCenaJogo;
-
-    private void Awake()
-    {
-        nomeCenaJogo = cenaJogo.name;
-    }
+    [SerializeField] private string nomeCenaJogo = "GameScene";
 
     private void Start()
     {
