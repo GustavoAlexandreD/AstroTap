@@ -1396,7 +1396,7 @@ MonoBehaviour:
   telaLoja: {fileID: 1413360403}
   telaInventario: {fileID: 1717236477}
   telaOpcoes: {fileID: 1953757793}
-  cenaJogo: {fileID: 102900000, guid: c1e31b1c04df5b94cb747ec1b7f21226, type: 3}
+  nomeCenaJogo: GameScene
 --- !u!4 &1113393209
 Transform:
   m_ObjectHideFlags: 0
