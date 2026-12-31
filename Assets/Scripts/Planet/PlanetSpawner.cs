@@ -10,7 +10,6 @@ public class PlanetSpawner : MonoBehaviour
 
     [Header("Sprites dos Planetas")]
     [SerializeField] private List<Sprite> planetSprites = new List<Sprite>();
-    // Raio visível de cada sprite (escala 1), na mesma ordem da lista acima
     [SerializeField] private List<float> raiosSprites = new List<float>();
 
     [Header("Spawn Config")]
@@ -18,6 +17,11 @@ public class PlanetSpawner : MonoBehaviour
     [SerializeField] private float distanciaVerticalMax = 6.0f;
     [SerializeField] private float distanciaParaSpawn = 15f;
     [SerializeField] private int planetasIniciais = 6;
+
+    [Header("Remoção")]
+    [SerializeField] private float margemRemocao = 2f;
+
+    private readonly Queue<Planet> planetasAtivos = new Queue<Planet>();
 
     [Header("Segurança de Tela")]
     [SerializeField] private float meiaLarguraPlayer = 0.6f;
@@ -77,6 +81,24 @@ public class PlanetSpawner : MonoBehaviour
         {
             SpawnPlaneta();
         }
+
+        RemoverPlanetasPassados();
+    }
+
+    private void RemoverPlanetasPassados()
+    {
+        float limiteInferior = cam.transform.position.y - cam.orthographicSize - margemRemocao;
+
+        while (planetasAtivos.Count > 0)
+        {
+            Planet maisBaixo = planetasAtivos.Peek();
+
+            if (maisBaixo.transform.position.y + maisBaixo.RaioReal >= limiteInferior)
+                break;
+
+            planetasAtivos.Dequeue();
+            Destroy(maisBaixo.gameObject);
+        }
     }
 
     private Planet SpawnPlaneta()
@@ -84,18 +106,15 @@ public class PlanetSpawner : MonoBehaviour
         float distanciaY = Random.Range(distanciaVerticalMin, distanciaVerticalMax);
         alturaUltimoPlaneta += distanciaY;
 
-        // 🔥 PREVÊ A ESCALA ANTES DO SPAWN
-        float escalaPrevista = Random.Range(0.7f, 1.5f);    //tamanho planeta
+        float escalaPrevista = Random.Range(0.7f, 1.5f);
 
         int indiceSprite = EscolherSpriteSemRepeticao();
         float raioSprite = indiceSprite < raiosSprites.Count ? raiosSprites[indiceSprite] : 0.5f;
 
-        // 🔥 Calcula raio do planeta baseado no sprite e na escala
         float raioPlaneta = raioSprite * escalaPrevista;
 
-        // A órbita inteira precisa caber na tela
         float folgaOrbita = player.GetComponent<PlayerOrbit>().FolgaOrbita;
-        float margemTotal = raioPlaneta + folgaOrbita + meiaLarguraPlayer; //+ margemSeguranca;
+        float margemTotal = raioPlaneta + folgaOrbita + meiaLarguraPlayer;
 
         float minX = limiteEsquerda + margemTotal;
         float maxX = limiteDireita - margemTotal;
@@ -114,7 +133,10 @@ public class PlanetSpawner : MonoBehaviour
         Planet planetScript = novoPlaneta.GetComponent<Planet>();
 
         if (planetScript != null)
+        {
             planetScript.Ordem = ++ultimaOrdem;
+            planetasAtivos.Enqueue(planetScript);
+        }
 
         if (planetScript != null && planetSprites.Count > 0)
         {

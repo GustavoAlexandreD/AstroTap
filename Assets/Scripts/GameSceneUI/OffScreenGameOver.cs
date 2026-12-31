@@ -2,10 +2,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
 
-/// <summary>
-/// Quando o jogador sai completamente da tela, chama Game Over (pausa tudo e abre a tela de game over).
-/// Oferece métodos para os botões: Menu, Retry e exibe a pontuação no painel.
-/// </summary>
 public class OffScreenGameOver : MonoBehaviour
 {
     [Header("Referências")]
@@ -60,9 +56,6 @@ public class OffScreenGameOver : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Atualiza o texto de pontuação do painel de game over com a mesma pontuação do jogo.
-    /// </summary>
     private void AtualizarPontuacaoNoPainel()
     {
         if (textoPontuacaoGameOver == null) return;
@@ -71,26 +64,17 @@ public class OffScreenGameOver : MonoBehaviour
         textoPontuacaoGameOver.text = ScoreManager.Instance.GetScore().ToString();
     }
 
-    /// <summary>
-    /// Para usar no botão "Menu": retorna à cena do menu principal.
-    /// </summary>
     public void VoltarAoMenu()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(nomeCenaMenu);
     }
 
-    /// <summary>
-    /// Para usar no botão "Retry": reinicia a tentativa (recarrega a cena do jogo).
-    /// </summary>
     public void ReiniciarTentativa()
     {
         GameManager.Instance.ReiniciarJogo();
     }
 
-    /// <summary>
-    /// True se o jogador estiver completamente fora da área visível da câmera (com margem opcional).
-    /// </summary>
     private bool EstaForaDaTela()
     {
         Vector3 viewport = cam.WorldToViewportPoint(player.position);
@@ -101,9 +85,6 @@ public class OffScreenGameOver : MonoBehaviour
         return viewport.x < min || viewport.x > max || viewport.y < min || viewport.y > max;
     }
 
-    /// <summary>
-    /// Chame ao reiniciar o jogo para permitir novo game over por sair da tela.
-    /// </summary>
     public void Resetar()
     {
         gameOverDisparado = false;

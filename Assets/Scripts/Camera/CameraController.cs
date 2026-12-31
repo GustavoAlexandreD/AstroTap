@@ -26,8 +26,6 @@ public class CameraController : MonoBehaviour
     {
         if (playerController == null || playerOrbit == null) return;
 
-        // O destino depende só do último pouso, nunca do voo.
-        // Assim a subida termina mesmo que o player já tenha sido lançado.
         Planet planeta = playerController.UltimoPlaneta;
 
         if (planeta != null)

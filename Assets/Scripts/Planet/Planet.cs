@@ -11,7 +11,6 @@ public class Planet : MonoBehaviour
 
     public float RaioReal => circleCollider.radius * escalaAtual;
 
-    // Posição do planeta na subida (1, 2, 3...), definida pelo PlanetSpawner
     public int Ordem { get; set; }
 
     private void Awake()
@@ -23,7 +22,7 @@ public class Planet : MonoBehaviour
     public void ConfigurarPlaneta(Sprite sprite, float raio, float escala)
     {
         spriteRenderer.sprite = sprite;
-        circleCollider.radius = raio; // raio do desenho, sem a borda transparente
+        circleCollider.radius = raio;
 
         escalaAtual = escala;
         transform.localScale = Vector3.one * escalaAtual;

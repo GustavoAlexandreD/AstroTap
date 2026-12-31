@@ -19,7 +19,6 @@ public class PlayerController : MonoBehaviour
 
     public PlayerState EstadoAtual { get; private set; } = PlayerState.Flying;
 
-    // Último planeta em que o player pousou (continua valendo durante o voo)
     public Planet UltimoPlaneta { get; private set; }
 
     private int maiorOrdemAlcancada;
@@ -37,7 +36,6 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        // Não processa input se o jogo não estiver rodando
         if (GameManager.Instance == null)
             return;
 
@@ -51,7 +49,6 @@ public class PlayerController : MonoBehaviour
 
         ControlarVelocidadeOrbita(pressionando);
 
-        // Detecta quando o jogador solta o toque/clique
         if (estavaPressionando && !pressionando)
         {
             Lancar();
@@ -72,7 +69,6 @@ public class PlayerController : MonoBehaviour
     {
         EstadoAtual = PlayerState.Flying;
 
-        // Lançamento perpendicular à órbita (radial, saindo do planeta)
         Vector2 direcaoLancamento = orbit.ObterDirecaoRadial();
 
         orbit.PararOrbita();
@@ -89,7 +85,6 @@ public class PlayerController : MonoBehaviour
 
         orbit.IniciarOrbita(planeta);
 
-        // O planeta inicial é o ponto de partida da pontuação, sem dar ponto
         if (planeta.TryGetComponent(out Planet planetaInicial))
         {
             UltimoPlaneta = planetaInicial;
@@ -114,8 +109,6 @@ public class PlayerController : MonoBehaviour
 
         orbit.IniciarOrbita(planeta.transform);
 
-        // 1 ponto por planeta avançado: pular um planeta vale 2.
-        // Voltar ou repetir um planeta não pontua.
         int avanco = planeta.Ordem - maiorOrdemAlcancada;
 
         if (avanco > 0)
@@ -125,23 +118,17 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // =================================================
-    // INPUT UNIVERSAL (MOBILE + DESKTOP)
-    // =================================================
-
     private bool EstaPressionando()
     {
         if (ClickOuToqueNaUI())
             return false;
 
-        // TOUCH (Mobile)
         if (Touchscreen.current != null)
         {
             if (Touchscreen.current.primaryTouch.press.isPressed)
                 return true;
         }
 
-        // MOUSE (Desktop)
         if (Mouse.current != null)
         {
             if (Mouse.current.leftButton.isPressed)
@@ -151,20 +138,14 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-    // =================================================
-    // DETECTAR SE INPUT FOI NA UI
-    // =================================================
-
     private bool ClickOuToqueNaUI()
     {
         if (EventSystem.current == null)
             return false;
 
-        // Mouse
         if (EventSystem.current.IsPointerOverGameObject())
             return true;
 
-        // Touch
         if (Touchscreen.current != null)
         {
             if (Touchscreen.current.primaryTouch.press.isPressed)

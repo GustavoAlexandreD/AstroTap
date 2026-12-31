@@ -28,7 +28,6 @@ public class PauseMenu : MonoBehaviour
         if (pausePanel != null)
             pausePanel.SetActive(false);
 
-        // Carregar estado do áudio
         CarregarEstadoAudio();
         AtualizarVisualBotao();
 
@@ -42,7 +41,6 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        // Novo Input System
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             TogglePause();
@@ -127,9 +125,6 @@ public class PauseMenu : MonoBehaviour
         Debug.Log("Áudio agora está: " + (audioLigado ? "LIGADO" : "DESLIGADO"));
 
         AtualizarVisualBotao();
-
-        // Futuro:
-        // AudioManager.Instance.AtualizarEstadoAudio(audioLigado);
     }
 
     private void CarregarEstadoAudio()

@@ -2,8 +2,6 @@ using UnityEngine;
 
 public class PlayerOrbit : MonoBehaviour
 {
-    // Distância entre a superfície do planeta e o centro do player.
-    // Precisa ser maior que o raio do colisor do player (0.5).
     [SerializeField] private float folgaOrbita = 0.65f;
 
     public float FolgaOrbita => folgaOrbita;
@@ -69,7 +67,6 @@ public class PlayerOrbit : MonoBehaviour
 
     public Vector2 ObterDirecaoRadial()
     {
-        // Direção do planeta para o jogador (radial, para fora)
         float rad = angulo * Mathf.Deg2Rad;
 
         Vector2 radial = new Vector2(

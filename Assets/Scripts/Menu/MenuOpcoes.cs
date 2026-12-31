@@ -34,9 +34,6 @@ public class MenuOpcoes : MonoBehaviour
         PlayerPrefs.Save();
 
         AtualizarVisualBotao();
-
-        // Futuramente o AudioManager poderá ler isso
-        // AudioManager.Instance.AtualizarEstadoAudio(audioLigado);
     }
 
     private void CarregarEstadoAudio()
